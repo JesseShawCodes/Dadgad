@@ -84,7 +84,7 @@ Dadgad/
 | Celery | `fetch_artist_data` with retries/backoff/time limits; broker = `UPSTASH_REDIS_URL` |
 | Lint | Ruff; Makefile targets `ruff-check` / `ruff-check-fix` |
 | Tests | pytest + pytest-django (primary) and `manage.py test`; progression + API integration suites |
-| Deploy | Dockerfile (Python 3.10 + gunicorn); Procfile for Render; host `music-march-maddness.onrender.com` |
+| Deploy | Dockerfile (Python 3.12 + gunicorn + `startup.sh`); Procfile `release`/`web`/`worker` for Render; host `music-march-maddness.onrender.com` |
 
 ### API surface
 
@@ -145,7 +145,7 @@ Remaining M6 work is mostly frontend: drive play/championship from server payloa
 | Redis 7.0 | Docker Compose; Celery broker locally |
 | pgAdmin | Port 8888; credentials from env (`PGADMIN_DEFAULT_*`) |
 | Frontend | Netlify |
-| Backend | Render (gunicorn); Dockerfile uses Python 3.10 |
+| Backend | Render (gunicorn via `startup.sh`); Dockerfile uses Python 3.12; see [deployment.md](./deployment.md) |
 
 ### Environment variable split
 
@@ -158,7 +158,7 @@ Django local settings expect `database_name` / `database_user` / `database_passw
 | Issue | Severity | Notes |
 | --- | --- | --- |
 | Hardcoded pgAdmin credentials in Compose | Fixed in Phase 1 | Now env-driven |
-| `ALLOWED_HOSTS` includes `"*"` | High (prod) | Overly permissive |
+| `ALLOWED_HOSTS` includes `"*"` | Fixed in Phase 5 | `parse_allowed_hosts` rejects wildcards |
 | `SelectMatchupWinnerView` debug prints | Low | Remove in cleanup |
 | Root `.env` gitignored; `.env.production` now gitignored | — | Confirm no secrets ever committed |
 | Apple private key must never be committed | Critical | `.gitignore` covers `AuthKey_*.p8` |
@@ -188,11 +188,10 @@ See [testing-strategy.md](./testing-strategy.md) for commands and suite map.
 
 1. README previously claimed Flask, WebSockets, and MySQL — corrected in Phase 1.
 2. Frontend path in old docs was `services/frontend`; actual path is `services/dadgad`.
-3. Client still owns round progression UX while server persists picks and championship structure (wire UI in Phase 4/6).
+3. Client still owns round progression UX while server persists picks and championship structure (remaining M6 / Phase 6).
 4. Remaining JSX → TypeScript migration for presentational components.
-5. `startup.sh` references nonexistent `apple_search.wsgi`.
-6. Django Dockerfile runs `collectstatic` at build without production env — fragile.
-7. CI present (Phase 4); deploy hardening (startup.sh WSGI, Docker collectstatic) still open.
+5. `startup.sh` / Docker collectstatic fragility — fixed in Phase 5 (`madness_backend.wsgi`, `STATIC_ROOT`, Python 3.12 image).
+6. Playwright E2E still deferred (T043) until server-driven play UX.
 
 ## 11. Related docs
 
@@ -200,4 +199,5 @@ See [testing-strategy.md](./testing-strategy.md) for commands and suite map.
 - [Frontend guidelines](./frontend-guidelines.md)
 - [Backend guidelines](./backend-guidelines.md)
 - [Testing strategy](./testing-strategy.md)
+- [Deployment runbook](./deployment.md)
 - [Original modernization plan](./Modernization.md)
