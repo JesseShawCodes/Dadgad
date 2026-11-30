@@ -14,6 +14,17 @@ const customJestConfig = {
 
   // Matchers and helpers (runs after env is set)
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+
+  // Fail the suite when coverage drops below these global floors.
+  // Branches sit lower today (~89%); keep a buffer under statements/lines.
+  coverageThreshold: {
+    global: {
+      statements: 50,
+      lines: 50,
+      functions: 50,
+      branches: 50,
+    },
+  },
 };
 
 module.exports = createJestConfig(customJestConfig);
