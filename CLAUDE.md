@@ -7,6 +7,7 @@ Dadgad is a March Madness–style song bracket app: Next.js frontend + Django/Ce
 1. Read [documentation/architecture.md](documentation/architecture.md) for the current system.
 2. Use [documentation/modernization-roadmap.md](documentation/modernization-roadmap.md) for prioritized tasks.
 3. Prefer one logical change per PR; do not mix dependency upgrades with architecture rewrites.
+4. Production deploy/env: [documentation/deployment.md](documentation/deployment.md).
 
 ## Layout
 

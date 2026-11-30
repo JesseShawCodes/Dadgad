@@ -52,6 +52,12 @@ A full `apps/tournaments|music` package move is **not** required for Phase 3; pr
 - Declare `autoretry_for`, backoff, and time limits on I/O tasks.
 - Do not block workers with fixed `sleep` calls for pacing.
 
+## Deploy
+
+- WSGI entrypoint: `madness_backend.wsgi:application` (`startup.sh` / Procfile).
+- Production hosts via `allowed_hosts` (no `*`); see [deployment.md](./deployment.md).
+- Docker image: `services/django_backend/Dockerfile` (Python 3.12); collectstatic at build and on start.
+
 ## Testing
 
 - Primary runner: **pytest** + **pytest-django** (`make django-pytest`; settings `madness_backend.settings.test`).
