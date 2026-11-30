@@ -50,7 +50,8 @@ pytest:
 
 test-coverage:
 	DJANGO_SETTINGS_MODULE=madness_backend.settings.test \
-		$(PYTHON) -m pytest --cov=. --cov-report=term-missing
+		$(PYTHON) -m pytest --cov=brackets --cov=apple_search \
+		--cov-report=term-missing --cov-fail-under=95
 
 # Legacy coverage via manage.py test
 test-coverage-django:

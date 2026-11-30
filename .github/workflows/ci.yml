@@ -65,7 +65,12 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
 
       - name: Pytest
-        run: python -m pytest --cov=brackets --cov=apple_search --cov-report=term-missing
+        run: >
+          python -m pytest
+          --cov=brackets
+          --cov=apple_search
+          --cov-report=term-missing
+          --cov-fail-under=95
 
   frontend:
     name: Frontend tests
@@ -90,4 +95,4 @@ jobs:
         run: npm run lint
 
       - name: Unit tests
-        run: npm test -- --ci --coverage=false
+        run: npm test -- --ci --coverage --coverageReporters=text-summary
