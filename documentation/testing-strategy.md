@@ -50,11 +50,23 @@ Shared helpers: `brackets/test_factories.py` (`make_songs`, `play_bracket_to_com
 1. **Backend** — Postgres 15 service, install requirements, Ruff, `makemigrations --check --dry-run`, pytest with coverage on `brackets` + `apple_search`.
 2. **Frontend** — Node 22, `npm ci`, ESLint, Jest.
 
+### Production search smoke
+
+`.github/workflows/prod-search-smoke.yml` hits live Render (not mocks):
+
+1. `GET /api/artists/search?q=Deftones` — expect HTTP 200 + JSON `task_id`
+2. Poll `GET /api/task-status` until `SUCCESS` with a result (or fail on `FAILURE` / timeout)
+
+Runs every 6 hours and via **Actions → Prod search smoke → Run workflow**.
+
+**Notifications:** GitHub emails workflow failures if Actions notifications are enabled. Optional Slack/Discord: set repo secret `PROD_SMOKE_WEBHOOK_URL`.
+
 Principles:
 
-- Mock all Apple Music / network I/O in tests.
+- Mock all Apple Music / network I/O in unit/integration tests.
 - Prefer one logical assertion group per behavior (create, advance, complete).
 - Do not combine Django major upgrades with test-infra changes in the same PR.
+- Use the prod smoke workflow for host/config/worker regressions unit tests cannot see.
 
 ## Local checklist before opening a PR
 

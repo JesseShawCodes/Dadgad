@@ -66,6 +66,13 @@ body {
 
 .artist-search-card {
   width: 18rem;
+
+  .card-img-top {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
 }
 
 // ------------------------------------------
