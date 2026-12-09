@@ -96,7 +96,7 @@ function SearchPage() {
         <div className="w-100" style={{ maxWidth: '36rem' }}>
           <h1 className="mb-3">Search for Artist</h1>
           <p className="text-body-secondary mb-3">
-            Find an artist, preview genres, then start a song bracket.
+            Find an artist, then start a song bracket.
           </p>
           <form
             onSubmit={(e) => {
