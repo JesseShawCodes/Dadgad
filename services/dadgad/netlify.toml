@@ -1,5 +1,9 @@
+# Monorepo: set the Netlify site "Base directory" to services/dadgad.
+# Required build env: NEXT_PUBLIC_SERVER (Django HTTPS origin).
+# See documentation/deployment.md.
+
 [build]
-  command = "npm run build" # or "yarn build"
+  command = "npm run build"
   publish = ".next"
 
 [[plugins]]

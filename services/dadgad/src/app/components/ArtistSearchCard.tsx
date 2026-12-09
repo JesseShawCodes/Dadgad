@@ -43,8 +43,8 @@ export default function ArtistSearchCard({artistResult}: ArtistSearchCardProps) 
             src={artistResult.attributes.artwork.url}
             className="card-img-top"
             alt={`${artistResult.attributes.name} promo`}
-            width={artistResult.attributes.artwork.width || 300}
-            height={artistResult.attributes.artwork.height || 300}
+            width={400}
+            height={400}
             unoptimized
           />
         ) : (

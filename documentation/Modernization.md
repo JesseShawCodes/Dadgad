@@ -379,4 +379,6 @@ Phase 3 complete (see modernization-roadmap.md and backend-guidelines.md): setti
 
 Phase 4 complete (see modernization-roadmap.md and testing-strategy.md): 64→champion progression tests, DRF APIClient integration (create/select/advance/complete), pytest + pytest-django, GitHub Actions CI, frontend pick-flow client tests (partial T042). Playwright smoke (T043) deferred with remaining server-driven play UX.
 
-Next: start Phase 5 with T051/T052 (startup.sh WSGI + Docker harden), then deploy/env runbook (T053/T054).
+Phase 5 complete (see modernization-roadmap.md and deployment.md): `startup.sh` uses `madness_backend.wsgi`; Docker image hardened (Python 3.12, `STATIC_ROOT`, collectstatic); production `allowed_hosts` rejects `*`; Netlify + Render env/deploy order and Postgres/Redis backup expectations documented. T050 CI was shipped with Phase 4.
+
+Next: start Phase 6 (M9 UX) and/or finish server-driven play wiring (remaining M6 / T016) before Playwright smoke (T043).

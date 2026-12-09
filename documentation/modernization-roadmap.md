@@ -16,7 +16,7 @@ Frontend guidelines: [frontend-guidelines.md](./frontend-guidelines.md)
 | 2 | Frontend modernization | **Complete** (M3 + M4 + server create path / pick persistence) |
 | 3 | Backend modernization | **Complete** (M5 + multi-bracket / transactional picks / championship payload) |
 | 4 | Testing and reliability | **Complete** (M7 + CI kickoff / T050) |
-| 5 | Infrastructure and deployment | Not started (T050 CI shipped early with Phase 4) |
+| 5 | Infrastructure and deployment | **Complete** (M8 — startup/Docker harden + deploy runbook; T050 CI from Phase 4) |
 | 6 | Product and UX improvements | Not started |
 
 ### Phase 2 changes shipped
@@ -44,7 +44,7 @@ Frontend guidelines: [frontend-guidelines.md](./frontend-guidelines.md)
 | M5 | Backend architecture cleanup | 3 ✓ |
 | M6 | Server-side bracket generation as source of truth | 2–3 (create + pick persist + multi-bracket + championship payload ✓; UI still drives local progression) |
 | M7 | Automated test coverage (esp. bracket progression) | 4 ✓ |
-| M8 | CI/CD and deployment improvements | 5 (CI workflow ✓; deploy hardening remains) |
+| M8 | CI/CD and deployment improvements | 5 ✓ |
 | M9 | UI/UX redesign | 6 |
 
 ---
@@ -60,7 +60,7 @@ Priority: **P0** = do next / unblockers · **P1** = core modernization · **P2**
 | T001 | Confirm local `.env` has `PGADMIN_*` and matching `database_*` / `POSTGRES_*` | Required after Compose change | M2 |
 | T002 | Copy Apple credentials into `services/django_backend/.env` or symlink root `.env` | Django loads dotenv from the backend package dir | M2 |
 | T003 | Verify `make docker-start` + migrate + `dadgad-start` + Celery end-to-end | Smoke-test the documented quick start | M2 |
-| T004 | Remove `"*"` from production `ALLOWED_HOSTS` | Security | M8 |
+| T004 | Remove `"*"` from production `ALLOWED_HOSTS` | **Done** — `parse_allowed_hosts` rejects wildcards | M8 ✓ |
 | T005 | Implement or delete stub `SelectMatchupWinnerView` | **Done** — advances via `BracketService.advance_winner` | M6 ✓ |
 
 ### P1 — Frontend modernization (Phase 2)
@@ -115,10 +115,10 @@ Priority: **P0** = do next / unblockers · **P1** = core modernization · **P2**
 | ID | Task | Notes | Milestone |
 | --- | --- | --- | --- |
 | T050 | GitHub Actions: lint + frontend tests + Django tests + migrate check | **Done** — `.github/workflows/ci.yml` | M8 ✓ |
-| T051 | Fix `startup.sh` WSGI module (`madness_backend.wsgi`) | Currently wrong | M8 |
-| T052 | Harden Docker image build (collectstatic / env) | Fragile at build time | M8 |
-| T053 | Document Netlify + Render env vars and deploy order | Ops runbook | M8 |
-| T054 | Confirm Redis/Upstash and Postgres backups for production | Ops | M8 |
+| T051 | Fix `startup.sh` WSGI module (`madness_backend.wsgi`) | **Done** — collectstatic + gunicorn `madness_backend.wsgi` | M8 ✓ |
+| T052 | Harden Docker image build (collectstatic / env) | **Done** — Python 3.12, `STATIC_ROOT`, build-time collectstatic, `.dockerignore` | M8 ✓ |
+| T053 | Document Netlify + Render env vars and deploy order | **Done** — `documentation/deployment.md` | M8 ✓ |
+| T054 | Confirm Redis/Upstash and Postgres backups for production | **Done** — backup/retention guidance in deployment runbook | M8 ✓ |
 
 ### P3 — Product / UX (Phase 6)
 
@@ -151,13 +151,21 @@ Priority: **P0** = do next / unblockers · **P1** = core modernization · **P2**
 - `documentation/testing-strategy.md`
 - Fixed flaky live-API bracket view test + InProgressBracket handle mismatch
 
-## Suggested next session (start of Phase 5)
+### Phase 5 changes shipped
 
-1. **T051 / T052** — Fix `startup.sh` WSGI module; harden Docker image build.
-2. **T053 / T054** — Document Netlify + Render env/deploy order; confirm prod Redis/Postgres backups.
+- Fixed `startup.sh` → `madness_backend.wsgi` + collectstatic; Procfile `release` / `web` / `worker`
+- Docker: Python 3.12-slim, `.dockerignore`, reliable build-time collectstatic, runtime entrypoint
+- `STATIC_ROOT` + conditional `STATICFILES_DIRS`; WhiteNoise compressed (non-manifest) storage
+- Production `allowed_hosts` rejects `*`; optional `CSRF_TRUSTED_ORIGINS` / `CORS_ALLOWED_ORIGINS`
+- Ops runbook: [deployment.md](./deployment.md) (Netlify + Render env, deploy order, Postgres/Redis backups)
+
+## Suggested next session (start of Phase 6)
+
+1. **T060 / T061** — Visual identity + responsive bracket navigation.
+2. **T016 / remaining M6** — Wire UI play to server progression (drops local-only advance as source of truth).
 3. **T043 / remaining T042** — Playwright smoke + fuller frontend pick/championship tests once UI is server-driven.
 
-Do not upgrade Django majors while expanding deploy tooling in the same PR.
+Do not mix a UI redesign with server-driven play wiring in the same PR when either change is large.
 
 ---
 
@@ -170,7 +178,8 @@ documentation/
 ├── modernization-roadmap.md
 ├── frontend-guidelines.md     # Phase 2 ✓
 ├── backend-guidelines.md      # Phase 3 ✓
-└── testing-strategy.md        # Phase 4 ✓
+├── testing-strategy.md        # Phase 4 ✓
+└── deployment.md              # Phase 5 ✓
 ```
 
 For each milestone: inspect → plan → one logical change → run tests → summarize risks.

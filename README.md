@@ -108,10 +108,14 @@ See [.env.example](.env.example). Important groups:
 - **Django** — `DJANGO_SECRET_KEY`, `environment` (`development` / `production`)
 - **Frontend** — `NEXT_PUBLIC_SERVER`, `NEXT_PUBLIC_NAME`, `NEXT_PUBLIC_MAINTENANCE_MODE`
 
+Production Netlify + Render variables, deploy order, and backup expectations: [documentation/deployment.md](documentation/deployment.md).
+
 ## Documentation
 
 - [Architecture](documentation/architecture.md)
 - [Modernization roadmap & backlog](documentation/modernization-roadmap.md)
 - [Frontend guidelines](documentation/frontend-guidelines.md)
 - [Backend guidelines](documentation/backend-guidelines.md)
+- [Testing strategy](documentation/testing-strategy.md)
+- [Deployment runbook](documentation/deployment.md)
 - [Modernization plan (source)](documentation/Modernization.md)
