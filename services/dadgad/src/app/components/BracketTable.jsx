@@ -6,7 +6,6 @@ import { isObjectEmpty } from '../services/dataService';
 import ProgressCircle from './ProgressCircle';
 import Champion from './Champion';
 import BracketNavigation from './BracketNavigation';
-import ShareBracketButton from './ShareBracketButton';
 
 function BracketTable() {
   const value = useContext(Context);
@@ -53,12 +52,9 @@ function BracketTable() {
         {liveMessage}
       </div>
       <BracketNavigation />
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-        <h2 className="my-0">
-          {roundHeader}
-        </h2>
-        <ShareBracketButton />
-      </div>
+      <h2 className="my-3">
+        {roundHeader}
+      </h2>
       {!championshipRound && (
         <div className="bracket-group-filters" role="group" aria-label="Filter bracket groups">
           <button

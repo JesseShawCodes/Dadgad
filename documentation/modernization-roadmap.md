@@ -17,7 +17,7 @@ Frontend guidelines: [frontend-guidelines.md](./frontend-guidelines.md)
 | 3 | Backend modernization | **Complete** (M5 + multi-bracket / transactional picks / championship payload) |
 | 4 | Testing and reliability | **Complete** (M7 + CI kickoff / T050) |
 | 5 | Infrastructure and deployment | **Complete** (M8 — startup/Docker harden + deploy runbook; T050 CI from Phase 4) |
-| 6 | Product and UX improvements | **Complete** (M9 — T060–T063; T016/T043 still open) |
+| 6 | Product and UX improvements | **Complete** (M9 — T060/T061/T063 + device history; share deferred; T016/T043 still open) |
 
 ### Phase 2 changes shipped
 
@@ -126,7 +126,7 @@ Priority: **P0** = do next / unblockers · **P1** = core modernization · **P2**
 | --- | --- | --- | --- |
 | T060 | Visual identity (type, color, spacing, artwork) | **Done** — tokens, Syne/Figtree, home hero, chrome | M9 ✓ |
 | T061 | Responsive bracket navigation | **Done** — wired nav, stacked matchups, a11y live region | M9 ✓ |
-| T062 | Saved tournaments / history / sharing | **Done** — device history + `/brackets/[id]` read-only share (no auth) | M9 ✓ |
+| T062 | Saved tournaments / history / sharing | **Partial** — device `/history` shipped; public share-by-id deferred | M9 partial |
 | T063 | Music discovery UX improvements | **Done** — genres, Apple Music link, artist header art | M9 ✓ |
 
 ---
@@ -164,13 +164,14 @@ Priority: **P0** = do next / unblockers · **P1** = core modernization · **P2**
 - Design tokens (yellow/magenta brand), Syne + Figtree, brand-first home hero
 - BracketNavigation wired for browsing completed rounds; responsive matchups with artwork; progress/live-region a11y
 - Search cards show genres + Apple Music link; artist header shows artwork
-- Device-local `/history` + read-only `/brackets/[id]` share via existing detail API; localStorage snapshots include `bracket_id` / `updatedAt` / `isCompleted`
+- Device-local `/history`; localStorage snapshots include `bracket_id` / `updatedAt` / `isCompleted`
+- Public share-by-id UI removed after Phase 6 review (revisit with a dedicated product plan)
 
 ## Suggested next session
 
 1. **T016 / remaining M6** — Wire UI play to server progression (drops local-only advance as source of truth).
 2. **T043 / remaining T042** — Playwright smoke + fuller frontend pick/championship tests once UI is server-driven.
-3. Optional T062 v2 — auth-backed cross-device history when product auth lands.
+3. Optional — plan share/export product (beyond champion image) before reintroducing share-by-id.
 
 ---
 

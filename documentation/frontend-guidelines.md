@@ -25,7 +25,6 @@ src/app/
 │   └── Matchups/        # Matchup interaction controls
 ├── boundary/            # Error boundaries
 ├── artist/[handle]/     # Artist bracket route
-├── brackets/[id]/       # Read-only shared bracket spectator
 ├── history/             # Device-local tournament history
 ├── search/              # Artist search route
 ├── about/               # Static about route
@@ -41,7 +40,7 @@ Rules:
 ## Data-fetching rules
 
 1. Prefer RTK Query hooks for GET/polling against known endpoints.
-2. Use `api/client.ts` for credentialed POSTs and one-off writes (including `fetchBracketDetail`).
+2. Use `api/client.ts` for credentialed POSTs and one-off writes.
 3. Do not add SWR, axios, or ad-hoc `fetch` in feature components without an explicit exception.
 4. localStorage is a **cache / offline hint** for in-progress UI resume and History.
 
@@ -51,7 +50,7 @@ Rules:
 - **Search:** RTK uses canonical `/api/artists/search` and `/api/artists/<name>/page`. Pass through genres + Apple Music URL to search cards.
 - **During play:** local updates via `bracketLocalUpdate` only. `round` is the viewed round; `currentRound` is the farthest playable round (BracketNavigation browses without mutating progress). Server pick persistence + championship payload exist; wiring play UX to them remains M6 (`T016`).
 - **Resume / history:** localStorage snapshots include `bracket_id`, `updatedAt`, `isCompleted`; `/history` lists device tournaments.
-- **Share:** read-only `/brackets/[id]` uses `GET /api/brackets/<pk>/`. No auth; do not claim account-backed save.
+- **Share:** deferred — champion image export remains; public share-by-id UI removed pending a fuller product plan.
 
 ## Accessibility baseline
 

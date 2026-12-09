@@ -381,6 +381,6 @@ Phase 4 complete (see modernization-roadmap.md and testing-strategy.md): 64→ch
 
 Phase 5 complete (see modernization-roadmap.md and deployment.md): `startup.sh` uses `madness_backend.wsgi`; Docker image hardened (Python 3.12, `STATIC_ROOT`, collectstatic); production `allowed_hosts` rejects `*`; Netlify + Render env/deploy order and Postgres/Redis backup expectations documented. T050 CI was shipped with Phase 4.
 
-Phase 6 complete (see modernization-roadmap.md): visual identity tokens + home hero, responsive bracket navigation/match UX, search metadata, device-local history + read-only `/brackets/[id]` share.
+Phase 6 complete (see modernization-roadmap.md): visual identity tokens + home hero, responsive bracket navigation/match UX, search metadata, device-local history. Public share-by-id UI deferred for a later product pass.
 
 Next: finish server-driven play wiring (remaining M6 / T016) before Playwright smoke (T043).

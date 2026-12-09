@@ -35,7 +35,7 @@ export default function HistoryPage() {
     <div className="container py-4">
       <h1 className="mb-2">Tournament history</h1>
       <p className="text-body-secondary mb-4">
-        Brackets saved on this device. Sharing uses a public bracket link when a server id is available.
+        Brackets saved on this device. Resume picks up where you left off on this browser.
       </p>
 
       {entries.length === 0 ? (
@@ -73,14 +73,6 @@ export default function HistoryPage() {
                   >
                     Resume
                   </Link>
-                  {entry.bracket_id ? (
-                    <Link
-                      href={`/brackets/${entry.bracket_id}`}
-                      className="btn btn-outline-secondary btn-sm"
-                    >
-                      Share view
-                    </Link>
-                  ) : null}
                 </div>
               </li>
             );
