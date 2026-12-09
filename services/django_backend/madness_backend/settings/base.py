@@ -117,14 +117,20 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"
-STATIC_FILES_DIRS = [BASE_DIR / "static" / "build"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Optional local frontend build assets; omit when the directory is absent
+# so collectstatic / Docker builds do not fail.
+_static_build = BASE_DIR / "static" / "build"
+STATICFILES_DIRS = [_static_build] if _static_build.is_dir() else []
 
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # Non-manifest storage: resilient when admin/DRF assets change between deploys
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 

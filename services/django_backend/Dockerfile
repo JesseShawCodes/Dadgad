@@ -1,24 +1,34 @@
-# Use official Python image
-FROM python:3.10
-# Set environment variables
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+# Dadgad Django API — production image (Render / local docker run)
+# Python 3.12 aligns with CI (.github/workflows/ci.yml).
+FROM python:3.12-slim
 
-# Set working directory
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DJANGO_SETTINGS_MODULE=madness_backend.settings
+
 WORKDIR /app
 
-# Copy project files
+# Install deps first for better layer caching
+COPY requirements.txt .
+RUN pip install --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
 COPY . .
 
-# Install dependencies
-RUN pip install --upgrade pip
-RUN pip install -r requirements.txt
+# collectstatic needs settings importable; use throwaway env for the build
+# layer only (not retained as image defaults for secrets / DB).
+RUN mkdir -p static/build staticfiles \
+    && DJANGO_SECRET_KEY=build-time-only-not-for-runtime \
+       environment=production \
+       allowed_hosts=localhost \
+       DATABASE_URL=postgres://build:build@localhost:5432/build \
+       UPSTASH_REDIS_URL=redis://localhost:6379/0 \
+       python manage.py collectstatic --noinput \
+    && chmod +x startup.sh
 
-# Collect static files (optional)
-RUN python manage.py collectstatic --noinput
-
-# Expose port 8000
 EXPOSE 8000
 
-# Run the application
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "madness_backend.wsgi:application"]
+# Runtime must supply DJANGO_SECRET_KEY, DATABASE_URL, UPSTASH_REDIS_URL,
+# allowed_hosts, Apple credentials, and environment=production.
+# startup.sh re-runs collectstatic then serves via gunicorn.
+CMD ["./startup.sh"]
