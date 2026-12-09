@@ -20,6 +20,26 @@ function updateArtistBracket(artist, storedBrackets, newBracket) {
   );
 }
 
+/**
+ * Build the localStorage payload for resume. Championship + champion must be
+ * included or finished / late-round brackets crash on restore.
+ */
+export function buildUserBracketSnapshot(artist, state) {
+  return {
+    artist,
+    bracket: state.bracket || {},
+    round: state.round ?? 1,
+    currentRoundProgres: state.currentRoundProgres ?? 0,
+    championshipBracket: state.championshipBracket || {},
+    champion: state.champion ?? null,
+  };
+}
+
+export function getStoredArtistBracket(artist) {
+  const storedBrackets = JSON.parse(localStorage.getItem('userBracket')) || [];
+  return storedBrackets.find((item) => item.artist == artist) || null;
+}
+
 export function updateUserBracketLocalStorage(currentBracket) {
   var userBracketStored = JSON.parse(localStorage.getItem("userBracket")) || [];
   

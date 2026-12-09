@@ -1,11 +1,44 @@
 import {
+  buildUserBracketSnapshot,
   checkForArtistBracket,
+  getStoredArtistBracket,
   updateUserBracketLocalStorage,
 } from "../services/userBracketLocalStorage";
 
 describe("userBracketLocalStorage", () => {
   beforeEach(() => {
     window.localStorage.clear();
+  });
+
+  describe("buildUserBracketSnapshot", () => {
+    it("includes championship and champion fields needed for resume", () => {
+      const snapshot = buildUserBracketSnapshot("artist-1", {
+        bracket: { group1: {} },
+        round: 5,
+        currentRoundProgres: 1,
+        championshipBracket: { round5: { roundMatchups: [] } },
+        champion: { song: { id: "1" } },
+      });
+
+      expect(snapshot).toEqual({
+        artist: "artist-1",
+        bracket: { group1: {} },
+        round: 5,
+        currentRoundProgres: 1,
+        championshipBracket: { round5: { roundMatchups: [] } },
+        champion: { song: { id: "1" } },
+      });
+    });
+  });
+
+  describe("getStoredArtistBracket", () => {
+    it("returns the matching artist bracket from localStorage", () => {
+      const stored = { artist: "artist-1", round: 3, champion: null };
+      window.localStorage.setItem("userBracket", JSON.stringify([stored]));
+
+      expect(getStoredArtistBracket("artist-1")).toEqual(stored);
+      expect(getStoredArtistBracket("missing")).toBeNull();
+    });
   });
 
   describe("checkForArtistBracket", () => {

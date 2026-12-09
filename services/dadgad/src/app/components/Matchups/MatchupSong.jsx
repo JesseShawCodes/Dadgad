@@ -7,6 +7,7 @@ import MatchupSongButton from './MatchupSongButton';
 import { Context } from '../../context/BracketContext';
 import { applyLocalMatchupPick } from '../../services/bracketLocalUpdate';
 import { normalizeArtistHandle } from '../../services/artistHandle';
+import { buildUserBracketSnapshot } from '../../services/userBracketLocalStorage';
 
 export default function MatchupSong({
   thissong, opponent, matchupId, round, group, winner,
@@ -17,7 +18,7 @@ export default function MatchupSong({
   const [boxShadow, setBoxShadow] = useState('none');
 
   const selectWinner = () => {
-    applyLocalMatchupPick({
+    const snapshot = applyLocalMatchupPick({
       dispatch,
       state,
       thissong,
@@ -27,15 +28,14 @@ export default function MatchupSong({
       group,
     });
 
+    if (!snapshot) {
+      return;
+    }
+
     dispatch({
       type: 'setUserBracket',
       payload: {
-        userBracket: {
-          artist: artistHandle,
-          bracket: state.bracket,
-          round: state.round,
-          currentRoundProgres: state.currentRoundProgres,
-        },
+        userBracket: buildUserBracketSnapshot(artistHandle, snapshot),
       },
     });
   };

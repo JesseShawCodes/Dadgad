@@ -7,12 +7,14 @@ function Championship() {
   const value = useContext(Context);
   const [state] = value;
 
+  const roundMatchups = state.championshipBracket?.[`round${state.round}`]?.roundMatchups;
+
   return (
     <>
       {
-        state.champion ? null : <div key="Championship Round">
+        state.champion || !roundMatchups ? null : <div key="Championship Round">
         <div>
-          {state.championshipBracket[`round${state.round}`].roundMatchups.map((matchup, index) => (
+          {roundMatchups.map((matchup, index) => (
             <Matchup
               song1={matchup.attributes.song1}
               song2={matchup.attributes.song2}

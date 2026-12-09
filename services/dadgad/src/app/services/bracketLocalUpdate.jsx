@@ -30,7 +30,13 @@ function maybeAdvanceRound(dispatch, state, currentPositionBracket, championship
   });
 
   if (currentRoundProgres !== 1) {
-    return;
+    return {
+      round: state.round,
+      currentRoundProgres,
+      bracket: championship ? state.bracket : currentPositionBracket,
+      championshipBracket: championship ? currentPositionBracket : state.championshipBracket,
+      champion: state.champion,
+    };
   }
 
   dispatch({ type: 'setRound', payload: { round: state.round + 1 } });
@@ -65,7 +71,13 @@ function maybeAdvanceRound(dispatch, state, currentPositionBracket, championship
       type: 'setChampionshipBracket',
       payload: { championshipBracket: updatedChampionship },
     });
-    return;
+    return {
+      round: state.round + 1,
+      currentRoundProgres: 0,
+      bracket: state.bracket,
+      championshipBracket: updatedChampionship,
+      champion: state.champion,
+    };
   }
 
   const updatedBracket = { ...state.bracket };
@@ -86,11 +98,20 @@ function maybeAdvanceRound(dispatch, state, currentPositionBracket, championship
     type: 'setBracket',
     payload: { bracket: updatedBracket },
   });
+
+  return {
+    round: state.round + 1,
+    currentRoundProgres: 0,
+    bracket: updatedBracket,
+    championshipBracket: state.championshipBracket,
+    champion: state.champion,
+  };
 }
 
 /**
  * Applies a matchup pick in local bracket state and advances rounds when complete.
  * Server persistence is handled separately by the caller.
+ * Returns a snapshot suitable for localStorage resume when a pick was applied.
  */
 export function applyLocalMatchupPick({
   dispatch,
@@ -125,7 +146,14 @@ export function applyLocalMatchupPick({
       type: 'setChampion',
       payload: { champion: thissong },
     });
-    return;
+
+    return {
+      bracket: state.bracket,
+      round: state.round,
+      currentRoundProgres: state.currentRoundProgres,
+      championshipBracket: updatedChampionship,
+      champion: thissong,
+    };
   }
 
   if (championship) {
@@ -133,7 +161,7 @@ export function applyLocalMatchupPick({
     const roundGroup = updatedChampionship[`round${state.round}`];
     const findObject = findObjectById(roundGroup, matchupId);
     if (!findObject) {
-      return;
+      return null;
     }
 
     findObject.attributes.winner = thissong.song;
@@ -150,15 +178,14 @@ export function applyLocalMatchupPick({
       ...state,
       championshipBracket: updatedChampionship,
     };
-    maybeAdvanceRound(dispatch, nextState, updatedChampionship, true);
-    return;
+    return maybeAdvanceRound(dispatch, nextState, updatedChampionship, true);
   }
 
   const updatedBracket = cloneDeep(state.bracket);
   const roundGroup = updatedBracket[group][`round${round}`];
   const findObject = findObjectById(roundGroup, matchupId);
   if (!findObject) {
-    return;
+    return null;
   }
 
   findObject.attributes.winner = thissong.song;
@@ -175,5 +202,5 @@ export function applyLocalMatchupPick({
     ...state,
     bracket: updatedBracket,
   };
-  maybeAdvanceRound(dispatch, nextState, updatedBracket, false);
+  return maybeAdvanceRound(dispatch, nextState, updatedBracket, false);
 }

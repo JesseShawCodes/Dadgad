@@ -13,11 +13,34 @@ jest.mock('next/navigation', () => ({
   useParams: () => ({ handle: 'test-artist' }),
 }));
 
-// Create a mock implementation of the browser's localStorage.
-const localStorageMock = {
-  store: {
-    // Pre-populate the store with a sample user bracket.
-    userBracket: JSON.stringify([
+function installLocalStorage(userBracket) {
+  const localStorageMock = {
+    store: {
+      userBracket: JSON.stringify(userBracket),
+    },
+    getItem(key) {
+      return this.store[key] || null;
+    },
+    setItem(key, value) {
+      this.store[key] = String(value);
+    },
+    removeItem(key) {
+      delete this.store[key];
+    },
+    clear() {
+      this.store = {};
+    },
+  };
+
+  Object.defineProperty(window, 'localStorage', {
+    value: localStorageMock,
+    configurable: true,
+  });
+}
+
+describe('In Progress Bracket Message', () => {
+  it('renders the Inprogress Bracket Component and handles button click', () => {
+    installLocalStorage([
       {
         // Matches normalizeArtistHandle('test-artist') → 'test artist'
         artist: 'test artist',
@@ -27,61 +50,33 @@ const localStorageMock = {
           "round-2": [],
         },
         currentRoundProgres: 50,
+        championshipBracket: {},
+        champion: null,
       },
-    ]),
-  },
-  getItem(key) {
-    return this.store[key] || null;
-  },
-  setItem(key, value) {
-    this.store[key] = String(value);
-  },
-  removeItem(key) {
-    delete this.store[key];
-  },
-  clear() {
-    this.store = {};
-  },
-};
+    ]);
 
-// Replace the window's localStorage with our mock implementation.
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-});
-
-// Define a test suite for the 'In Progress Bracket Message' functionality.
-describe('In Progress Bracket Message', () => {
-  // Define a test case for rendering the component and handling a button click.
-  it('renders the Inprogress Bracket Component and handles button click', () => {
-    // Create a mock dispatch function to spy on actions.
     const dispatch = jest.fn();
-    const state = {}; // Initial state for the context.
+    const state = {};
     const value = [state, dispatch];
 
-    // Render the component within a context provider.
     render(
       <Context.Provider value={value}>
         <InProgressBracket />
       </Context.Provider>
     );
 
-    // Assert that the initial message is visible to the user.
     expect(screen.getByText('You currently have a bracket in progress for this artist.')).toBeInTheDocument();
-    
-    // Find the button and assert that it is rendered.
+
     const button = screen.getByText('Show In Progress Bracket');
     expect(button).toBeInTheDocument();
 
-    // Simulate a user clicking the button.
     fireEvent.click(button);
 
-    // Assert that the 'setRound' action was dispatched with the correct payload.
     expect(dispatch).toHaveBeenCalledWith({
       type: 'setRound',
       payload: { round: 2 },
     });
 
-    // Assert that the 'setBracket' action was dispatched with the correct bracket data.
     expect(dispatch).toHaveBeenCalledWith({
       type: 'setBracket',
       payload: {
@@ -92,10 +87,88 @@ describe('In Progress Bracket Message', () => {
       },
     });
 
-    // Assert that the 'setCurrentRoundProgres' action was dispatched with the correct progress.
     expect(dispatch).toHaveBeenCalledWith({
-        type: 'setCurrentRoundProgres',
-        payload: { currentRoundProgres: 50 },
+      type: 'setCurrentRoundProgres',
+      payload: { currentRoundProgres: 50 },
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'setChampionshipBracket',
+      payload: { championshipBracket: {} },
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'setChampion',
+      payload: { champion: undefined },
+    });
+  });
+
+  it('restores championship and champion for a completed saved bracket', () => {
+    const championshipBracket = {
+      round5: { progress: 1, roundMatchups: [{ matchupId: 'ab' }] },
+      round6: { progress: 1, roundMatchups: [{ matchupId: 'cd' }] },
+    };
+    const champion = { song: { id: 'c', attributes: { name: 'Champ' } } };
+
+    installLocalStorage([
+      {
+        artist: 'test artist',
+        round: 6,
+        bracket: { group1: { round4: { roundMatchups: [] } } },
+        currentRoundProgres: 1,
+        championshipBracket,
+        champion,
+      },
+    ]);
+
+    const dispatch = jest.fn();
+
+    render(
+      <Context.Provider value={[{}, dispatch]}>
+        <InProgressBracket />
+      </Context.Provider>
+    );
+
+    expect(screen.getByText('You have a completed bracket saved for this artist.')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Show Completed Bracket'));
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'setRound',
+      payload: { round: 6 },
+    });
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'setChampionshipBracket',
+      payload: { championshipBracket },
+    });
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'setChampion',
+      payload: { champion },
+    });
+  });
+
+  it('falls back to round 4 when legacy save has late round without championship data', () => {
+    installLocalStorage([
+      {
+        artist: 'test artist',
+        round: 6,
+        bracket: { group1: { round4: { roundMatchups: [] } } },
+        currentRoundProgres: 1,
+      },
+    ]);
+
+    const dispatch = jest.fn();
+
+    render(
+      <Context.Provider value={[{}, dispatch]}>
+        <InProgressBracket />
+      </Context.Provider>
+    );
+
+    fireEvent.click(screen.getByText('Show In Progress Bracket'));
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'setRound',
+      payload: { round: 4 },
     });
   });
 });

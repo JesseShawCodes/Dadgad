@@ -9,7 +9,10 @@ import { useParams } from 'next/navigation';
 import SongCardSkeleton from './skeleton_loaders/SongCardSkeleton';
 import CheckIsIos from '../services/CheckIsIos';
 import WarningMessage from './WarningMessage';
-import { checkForArtistBracket } from '../services/userBracketLocalStorage';
+import {
+  buildUserBracketSnapshot,
+  checkForArtistBracket,
+} from '../services/userBracketLocalStorage';
 import InProgressBracket from './song_list/InProgressBracket';
 import { buildInitialBracket } from '../services/serverBracket';
 import { normalizeArtistHandle } from '../services/artistHandle';
@@ -61,7 +64,12 @@ function ArtistPageForm() {
           if (Object.keys(state.bracket).length === 0) {
             return;
           }
-          dispatch({ type: 'setUserBracket', payload: { userBracket: {artist: artistHandle, bracket: state.bracket, round: state.round, currentRoundProgres: state.currentRoundProgres}}});
+          dispatch({
+            type: 'setUserBracket',
+            payload: {
+              userBracket: buildUserBracketSnapshot(artistHandle, state),
+            },
+          });
         } catch (error) {
           console.error("Error saving to local storage:", error);
         }
