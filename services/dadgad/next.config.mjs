@@ -31,7 +31,7 @@ const nextConfig = {
               base-uri 'self';
               form-action 'self';
               frame-ancestors 'none';
-              connect-src 'self' ${backendConnectSrc};
+              connect-src 'self' ${backendConnectSrc} https://*.mzstatic.com;
             `
             .replace(/\s{2,}/g, ' ')
             .trim(),

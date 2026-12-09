@@ -224,6 +224,7 @@ class BracketService:
             get_artist_id_by_name,
             top_songs_list_builder,
         )
+        from apple_search.artist_search import format_image
 
         search_name = normalize_artist_slug(artist_name)
         artist_id = get_artist_id_by_name(search_name)
@@ -241,6 +242,8 @@ class BracketService:
 
         details = get_artist_high_level_details(artist_id) or {}
         display_name = details.get("name") or search_name.title()
+        image_url = details.get("image_url")
+        artist_image = format_image(image_url) if image_url else None
         bracket, _created = BracketService.get_or_create_bracket(
             artist_id,
             display_name,
@@ -255,6 +258,7 @@ class BracketService:
         return {
             "artist_name": display_name,
             "artist_id": artist_id,
+            "artist_image": artist_image,
             "featured_albums": albums,
             "top_songs_list": songs,
             "matchups": list(bracket.matchups.all()),

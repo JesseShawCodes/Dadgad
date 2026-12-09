@@ -14,12 +14,22 @@ const P5Sketch = ({ onSketchReady, width = 4200, height = 4000 }) => {
   const [state] = value;
   const p5InstanceRef = useRef(null); // Ref to store the p5 instance
   const artistImageRef = useRef(null);
+  const imageUrl = state.values?.artist_image;
 
   const preload = (p5) => {
-    const imageUrl = state.values?.artist_image;
+    artistImageRef.current = null;
     if (typeof imageUrl === 'string' && imageUrl.length > 0) {
-      // p5 waits on loadImage during preload so draw() gets a ready image
-      artistImageRef.current = p5.loadImage(imageUrl);
+      artistImageRef.current = p5.loadImage(
+        imageUrl,
+        () => {
+          p5.redraw();
+        },
+        (error) => {
+          console.error('Failed to load artist image for bracket export:', error);
+          artistImageRef.current = null;
+          p5.redraw();
+        },
+      );
     }
   };
 
@@ -41,7 +51,12 @@ const P5Sketch = ({ onSketchReady, width = 4200, height = 4000 }) => {
 
   return (
     <>
-      <Sketch preload={preload} setup={setup} draw={draw} />
+      <Sketch
+        key={imageUrl || 'no-artist-image'}
+        preload={preload}
+        setup={setup}
+        draw={draw}
+      />
     </> 
   );
 };

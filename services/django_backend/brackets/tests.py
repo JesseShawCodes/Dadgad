@@ -288,6 +288,7 @@ class BracketCreatePayloadTests(TestCase):
         self.client = APIClient()
 
     @patch("apple_search.artist_page.get_artist_id_by_name")
+    @patch("apple_search.artist_page.get_artist_high_level_details")
     @patch("apple_search.artist_page.top_songs_list_builder")
     @patch("apple_search.artist_page.featured_album_details")
     @patch("apple_search.artist_page.add_weight_to_songs")
@@ -296,9 +297,15 @@ class BracketCreatePayloadTests(TestCase):
         mock_weights,
         mock_albums,
         mock_songs,
+        mock_details,
         mock_get_id,
     ):
         mock_get_id.return_value = "12345"
+        mock_details.return_value = {
+            "name": "Test Artist",
+            "image_url": "https://example.com/{w}x{h}bb.jpg",
+            "artist_id": "12345",
+        }
         mock_songs.return_value = [
             {
                 "id": "s1",
@@ -324,6 +331,10 @@ class BracketCreatePayloadTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["artist_id"], "12345")
+        self.assertEqual(
+            response.data["artist_image"],
+            "https://example.com/400x400bb.jpg",
+        )
         self.assertTrue(response.data["bracket_id"])
         self.assertIn("championship", response.data)
 
