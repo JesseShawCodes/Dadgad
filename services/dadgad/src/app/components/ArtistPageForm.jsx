@@ -39,11 +39,26 @@ function ArtistPageForm() {
         payload: { championshipBracket: {} },
       });
       dispatch({ type: 'setRound', payload: { round: 1 } });
+      dispatch({ type: 'setCurrentRound', payload: { currentRound: 1 } });
       dispatch({
         type: 'setCurrentRoundProgres',
         payload: { currentRoundProgres: 0 },
       });
       dispatch({ type: 'setChampion', payload: { champion: undefined } });
+      dispatch({
+        type: 'setUserBracket',
+        payload: {
+          userBracket: buildUserBracketSnapshot(artistHandle, {
+            bracket: matchups,
+            round: 1,
+            currentRoundProgres: 0,
+            championshipBracket: {},
+            champion: null,
+          }, {
+            bracket_id: musicQuery?.bracket_id,
+          }),
+        },
+      });
     } finally {
       setGenerating(false);
     }
@@ -67,7 +82,9 @@ function ArtistPageForm() {
           dispatch({
             type: 'setUserBracket',
             payload: {
-              userBracket: buildUserBracketSnapshot(artistHandle, state),
+              userBracket: buildUserBracketSnapshot(artistHandle, state, {
+                bracket_id: state.values?.bracket_id,
+              }),
             },
           });
         } catch (error) {

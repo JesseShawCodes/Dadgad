@@ -41,14 +41,14 @@ describe('SearchPage', () => {
     renderSearchPage();
 
     expect(screen.getByText('Search for Artist')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Artist name')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
   });
 
   it('allows typing in the search input', () => {
     renderSearchPage();
 
-    const input = screen.getByPlaceholderText('Search');
+    const input = screen.getByPlaceholderText('Artist name');
     fireEvent.change(input, { target: { value: 'test artist' } });
 
     expect(input.value).toBe('test artist');
@@ -70,7 +70,7 @@ describe('SearchPage', () => {
 
     renderSearchPage();
 
-    const input = screen.getByPlaceholderText('Search');
+    const input = screen.getByPlaceholderText('Artist name');
     fireEvent.change(input, { target: { value: 'test artist' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -112,7 +112,7 @@ describe('SearchPage', () => {
 
     renderSearchPage();
 
-    fireEvent.change(screen.getByPlaceholderText('Search'), {
+    fireEvent.change(screen.getByPlaceholderText('Artist name'), {
       target: { value: 'artist' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -139,7 +139,7 @@ describe('SearchPage', () => {
 
     renderSearchPage();
 
-    fireEvent.change(screen.getByPlaceholderText('Search'), {
+    fireEvent.change(screen.getByPlaceholderText('Artist name'), {
       target: { value: 'artist' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -158,7 +158,7 @@ describe('SearchPage', () => {
 
     renderSearchPage();
 
-    fireEvent.change(screen.getByPlaceholderText('Search'), {
+    fireEvent.change(screen.getByPlaceholderText('Artist name'), {
       target: { value: 'test artist' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));

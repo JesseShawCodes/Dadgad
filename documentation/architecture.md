@@ -46,10 +46,10 @@ Dadgad/
 | --- | --- |
 | Framework | Next.js `^16.2.7`, React `^19.2.7`, App Router |
 | Rendering | Mostly client components (`"use client"`); home page is client-rendered |
-| Routing | App Router: `/`, `/search`, `/about`, `/artist/[handle]` |
+| Routing | App Router: `/`, `/search`, `/about`, `/artist/[handle]`, `/history` |
 | API client | RTK Query (`jsonServerApi.ts`) for search / artist bracket / task status; typed `api/client.ts` for matchup writes |
 | Bracket state | React Context + reducer (`BracketContext.tsx`); localStorage for in-progress resume |
-| Styling | Bootstrap 5.3 + SCSS (`App.scss`); some CSS modules |
+| Styling | Bootstrap 5.3 + SCSS + design tokens (`variables.scss`); Syne/Figtree |
 | TypeScript | Core services/context/API in TS; many presentational components still JSX |
 | Visualization | p5.js canvas via `react-p5` (`bracketService.jsx`, `p5Sketch.jsx`) |
 | Tests | Jest + Testing Library (~30 test files); API client + pick-flow contract tests |

@@ -8,13 +8,13 @@
 /* Variables*/
 $transition-speed: 0.5s;
 $max-content-width: 50%;
-$floating-controls-offset: 30px;
+$floating-controls-offset: calc(24px + env(safe-area-inset-bottom, 0px));
 $button-size: 55px;
 $button-box-shadow: 0 3px 8px rgba(50, 50, 50, 0.17);
 $button-margin: 20px 20px 4px;
 $z-index-base: 99;
 $z-index-top: 100;
-$default-border-color: rgba(0, 0, 0, 0.227);
+$default-border-color: var(--color-dadgad-border, rgba(0, 0, 0, 0.227));
 
 /* Mixins */
 @mixin floating-control-button {
@@ -37,13 +37,122 @@ $default-border-color: rgba(0, 0, 0, 0.227);
 
 /* Global / Base Styles */
 body {
-  transition: background-color $transition-speed ease, 
-              color $transition-speed ease, 
+  transition: background-color $transition-speed ease,
+              color $transition-speed ease,
               background-image $transition-speed ease;
 }
 
 .btn:focus {
   font-weight: bold;
+}
+
+.dadgad-navbar {
+  background: var(--color-dadgad-surface);
+  backdrop-filter: blur(10px);
+}
+
+.dadgad-navbar__logo {
+  width: 30px;
+  height: auto;
+}
+
+.dadgad-footer {
+  color: var(--color-dadgad-text-muted);
+}
+
+/* Home hero */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-dadgad-text);
+}
+
+.home-hero--viewport {
+  min-height: calc(100vh - 4.5rem);
+  display: flex;
+  align-items: center;
+}
+
+.home-hero__atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 90% 70% at 15% 20%, color-mix(in srgb, var(--color-dadgad-bg-gradient) 55%, transparent), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 90% 80%, color-mix(in srgb, var(--color-dadgad-accent) 35%, transparent), transparent 55%),
+    linear-gradient(160deg, transparent 40%, color-mix(in srgb, var(--color-dadgad-bg-gradient) 25%, transparent) 100%);
+  animation: home-hero-drift 18s ease-in-out infinite alternate;
+}
+
+.home-hero__content {
+  width: min(42rem, 100%);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+.home-hero__brand {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  margin-bottom: var(--space-3);
+  animation: home-hero-rise 0.7s ease-out both;
+}
+
+.home-hero__headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  max-width: 18ch;
+  animation: home-hero-rise 0.7s ease-out 0.08s both;
+}
+
+.home-hero__supporting {
+  font-size: 1.1rem;
+  color: var(--color-dadgad-text-muted);
+  max-width: 34ch;
+  margin-bottom: var(--space-4);
+  animation: home-hero-rise 0.7s ease-out 0.16s both;
+}
+
+.home-hero__actions {
+  animation: home-hero-rise 0.7s ease-out 0.24s both;
+}
+
+.home-hero__cta {
+  border: none;
+  background: var(--color-dadgad-text);
+  color: var(--color-dadgad-surface-solid);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1.35rem;
+}
+
+.home-hero__cta:hover,
+.home-hero__cta:focus {
+  background: color-mix(in srgb, var(--color-dadgad-text) 85%, var(--color-dadgad-accent));
+  color: var(--color-dadgad-surface-solid);
+}
+
+@keyframes home-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes home-hero-drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.04) translate3d(-1.5%, 1%, 0);
+  }
 }
 
 /* Layout & Utility */
@@ -66,12 +175,144 @@ body {
 
 .artist-search-card {
   width: 18rem;
+  background: var(--color-dadgad-surface);
+  border: 1px solid var(--color-dadgad-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 
   .card-img-top {
     width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
     object-fit: cover;
+  }
+
+  .artist-search-card__genres {
+    color: var(--color-dadgad-text-muted);
+    font-size: 0.9rem;
+  }
+}
+
+.artist-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+
+  img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+}
+
+.bracket-live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bracket-nav {
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.bracket-group-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.bracket-group-filters .btn {
+  border-radius: var(--radius-sm);
+}
+
+.matchup-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.matchup-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  color: var(--color-dadgad-text-muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.matchup-song-button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+}
+
+.matchup-song-button__art {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.matchup-song-button__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.matchup-song-button__name {
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matchup-song-button__album {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .matchup-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .matchup-vs {
+    min-height: 1.5rem;
+  }
+
+  .matchup-song-button {
+    width: 100%;
+  }
+
+  .list-container,
+  .login_page {
+    width: 92%;
   }
 }
 
@@ -87,9 +328,75 @@ body {
 
   li {
     .list-color-\#CCCCCC {
-      color: #CCCCCC; 
+      color: #CCCCCC;
     }
   }
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.history-card {
+  background: var(--color-dadgad-surface);
+  border: 1px solid var(--color-dadgad-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.history-card__meta {
+  color: var(--color-dadgad-text-muted);
+  font-size: 0.95rem;
+}
+
+.shared-bracket {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.shared-matchup {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-dadgad-border);
+  border-radius: var(--radius-md);
+  background: var(--color-dadgad-surface);
+}
+
+.shared-matchup__songs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.shared-matchup__song {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-dadgad-accent) 18%, transparent);
+}
+
+.shared-matchup__song.is-winner {
+  outline: 2px solid var(--color-dadgad-success);
 }
 
 // ------------------------------------------
@@ -97,8 +404,8 @@ body {
 /* Floating Controls */
 .floating-controls {
   position: fixed;
-  bottom: $floating-controls-offset; 
-  right: $floating-controls-offset;
+  bottom: $floating-controls-offset;
+  right: calc(16px + env(safe-area-inset-right, 0px));
 
   /* Apply the mixin to all control buttons */
   #back_to_top, #change-theme {
@@ -112,7 +419,7 @@ body {
   #change-theme {
     transition: all 1.5s ease 0s;
   }
-  
+
   #back_to_top_container {
     z-index: $z-index-top;
     transition: opacity 1.4s ease-in-out;
@@ -124,8 +431,19 @@ body {
       border-radius: 12px;
     }
   }
-  
+
   #theme-container {
     transition: opacity 1.4s ease-in-out;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .floating-controls {
+    #back_to_top, #change-theme {
+      width: 46px;
+      height: 46px;
+      padding: 10px;
+      margin: 12px 8px 2px;
+    }
   }
 }
