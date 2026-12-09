@@ -1,59 +1,62 @@
-import { React, useContext, useState } from 'react';
+import { useContext } from 'react';
 import { Context } from '../context/BracketContext';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
-import { progressCalculation } from '../services/progressCalculationService';
 
 function BracketNavigation() {
   const value = useContext(Context);
   const [state, dispatch] = value;
+  const playRound = state.currentRound || state.round;
+  const canGoPrevious = state.round > 1;
+  const canGoNext = state.round < playRound;
 
-  // Function to navigate to the previous round
   const handlePrevious = () => {
+    if (!canGoPrevious) {
+      return;
+    }
     dispatch({ type: 'setRound', payload: { round: state.round - 1 } });
-    console.log(progressCalculation(state, 0, Object.keys(state.bracket).length));
-    dispatch({ type: 'setCurrentRoundProgres', payload: { currentRoundProgres: 0.20 } });
   };
 
-  // Function to navigate to the next round
   const handleNext = () => {
+    if (!canGoNext) {
+      return;
+    }
     dispatch({ type: 'setRound', payload: { round: state.round + 1 } });
   };
 
+  const roundLabel = Object.keys(state.championshipBracket || {}).length
+    && state.round >= 5
+    ? `Championship · Round ${state.round}`
+    : `Round ${state.round}`;
+
   return (
-    <>
-      <div className="d-flex align-items-center justify-content-center p-4">
-        <div className="p-5 w-100">
-          {/* Navigation buttons */}
-          <div className="d-flex justify-content-between align-items-center">
-            <button
-              onClick={handlePrevious}
-              disabled={state.round === 1}
-              className={`btn btn-lg px-4 rounded-pill
-                ${state.round === 1 ? 'btn-secondary text-secondary-emphasis' : 'btn-primary shadow-sm'}
-              `}
-            >
-              <FontAwesomeIcon icon={faArrowLeft} className='text-white' /> Previous
-            </button>
-            <div className="text-center mb-4 p-4 bg-opacity-10">
-              <h2 className="fs-4 text-white mb-2">
-                Round {state.round}
-              </h2>
-            </div>
-            <button
-              onClick={handleNext}
-              disabled={state.round === state.roundTotal}
-              className={`btn btn-lg px-4 rounded-pill
-                ${state.round === state.roundTotal ? 'btn-secondary text-secondary-emphasis' : 'btn-primary shadow-sm'}
-              `}
-            >
-              Next <FontAwesomeIcon icon={faArrowRight} className='text-white' />
-            </button>
-          </div>
-        </div>
-      </div>
-    </>
+    <div className="bracket-nav d-flex align-items-center justify-content-between py-3">
+      <button
+        type="button"
+        onClick={handlePrevious}
+        disabled={!canGoPrevious}
+        className={`btn px-3 ${canGoPrevious ? 'btn-primary' : 'btn-secondary'}`}
+        aria-label="View previous round"
+      >
+        <FontAwesomeIcon icon={faArrowLeft} className="me-2" aria-hidden="true" />
+        Previous
+      </button>
+      <p className="mb-0 text-center fw-semibold" aria-live="polite">
+        {roundLabel}
+        {state.round < playRound ? ' (browsing)' : ''}
+      </p>
+      <button
+        type="button"
+        onClick={handleNext}
+        disabled={!canGoNext}
+        className={`btn px-3 ${canGoNext ? 'btn-primary' : 'btn-secondary'}`}
+        aria-label="View next round"
+      >
+        Next
+        <FontAwesomeIcon icon={faArrowRight} className="ms-2" aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 

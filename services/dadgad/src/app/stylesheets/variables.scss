@@ -3,19 +3,51 @@ $black: #1a1a1a;
 // Default (Light) Theme Colors
 :root,
 [data-bs-theme="light"] {
-  /*Background (bg) colors*/
   --color-dadgad-bg-gradient: rgb(252, 235, 48);
+  --color-dadgad-accent: #f0d800;
+  --color-dadgad-accent-strong: #c9b400;
+  --color-dadgad-surface: rgba(255, 255, 255, 0.72);
+  --color-dadgad-surface-solid: #fffdf5;
+  --color-dadgad-text: #14120c;
+  --color-dadgad-text-muted: #5c5748;
+  --color-dadgad-success: #1f7a3f;
+  --color-dadgad-border: rgba(20, 18, 12, 0.14);
+  --color-dadgad-progress: #1a1a1a;
+  --color-dadgad-progress-track: rgba(20, 18, 12, 0.18);
+  --color-dadgad-progress-fill: #f0d800;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --font-display: var(--font-dadgad-display), "Syne", system-ui, sans-serif;
+  --font-body: var(--font-dadgad-body), "Figtree", system-ui, sans-serif;
+
   .list-group {
-    --bs-list-group-bg: rgba(0, 0, 0, 0.141);
+    --bs-list-group-bg: rgba(0, 0, 0, 0.08);
   }
 }
 
 // Dark Theme Colors
-[data-bs-theme="dark"]  {
-  /*Background (bg) colors*/
+[data-bs-theme="dark"] {
   --color-dadgad-bg-gradient: rgb(255, 6, 248);
+  --color-dadgad-accent: #ff2cf8;
+  --color-dadgad-accent-strong: #ff6efb;
+  --color-dadgad-surface: rgba(18, 10, 18, 0.72);
+  --color-dadgad-surface-solid: #1a0f1a;
+  --color-dadgad-text: #f7f2f7;
+  --color-dadgad-text-muted: #c9b8c9;
+  --color-dadgad-success: #5dce84;
+  --color-dadgad-border: rgba(247, 242, 247, 0.16);
+  --color-dadgad-progress: #1a0f1a;
+  --color-dadgad-progress-track: rgba(247, 242, 247, 0.22);
+  --color-dadgad-progress-fill: #ff2cf8;
 
   .list-group {
-    --bs-list-group-bg: rgba(0, 0, 0, 0.141);
+    --bs-list-group-bg: rgba(0, 0, 0, 0.28);
   }
 }

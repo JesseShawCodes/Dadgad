@@ -74,8 +74,23 @@ export function fetchArtistBracket(artistName: string): Promise<ArtistPagePayloa
   );
 }
 
-export function fetchBracketDetail(bracketId: number | string): Promise<unknown> {
-  return apiRequest(`/api/brackets/${bracketId}/`);
+export type BracketDetailPayload = {
+  id?: number | string;
+  artist_name?: string;
+  artist_id?: string;
+  is_completed?: boolean;
+  bracket?: unknown;
+  championship?: unknown;
+  champion?: unknown;
+  items?: unknown[];
+  matchups?: unknown[];
+  [key: string]: unknown;
+};
+
+export function fetchBracketDetail(
+  bracketId: number | string,
+): Promise<BracketDetailPayload> {
+  return apiRequest<BracketDetailPayload>(`/api/brackets/${bracketId}/`);
 }
 
 export type SelectMatchupWinnerPayload = SelectMatchupWinnerRequest & {

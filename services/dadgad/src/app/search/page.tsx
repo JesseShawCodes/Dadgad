@@ -15,6 +15,7 @@ function SearchPage() {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [stopPolling, setStopPolling] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [startSearch, { isLoading: isSubmitting }] = useStartSearchMutation();
 
   const {
@@ -47,6 +48,7 @@ function SearchPage() {
     setTaskId(null);
     setError(null);
     setStopPolling(false);
+    setHasSearched(true);
     try {
       const result = await startSearch(query).unwrap();
       setTaskId(result.task_id);
@@ -55,43 +57,58 @@ function SearchPage() {
     }
   };
 
-  const artistList = (res: NonNullable<typeof statusData>) =>
-    res.result?.results?.artists?.data?.map((artistResult) => (
-      <ArtistSearchCard
-        key={artistResult.id}
-        artistResult={{
-          id: artistResult.id,
-          attributes: {
-            name: artistResult.attributes?.name || 'Unknown artist',
-            artwork: artistResult.attributes?.artwork
-              ? {
-                  url: artistResult.attributes.artwork.url,
-                  width: artistResult.attributes.artwork.width,
-                  height: artistResult.attributes.artwork.height,
-                }
+  const artists =
+    statusData?.status === 'SUCCESS'
+      ? statusData.result?.results?.artists?.data || []
+      : [];
+
+  const artistList = artists.map((artistResult) => (
+    <ArtistSearchCard
+      key={artistResult.id}
+      artistResult={{
+        id: artistResult.id,
+        attributes: {
+          name: artistResult.attributes?.name || 'Unknown artist',
+          genreNames: Array.isArray(artistResult.attributes?.genreNames)
+            ? artistResult.attributes.genreNames
+            : undefined,
+          url:
+            typeof artistResult.attributes?.url === 'string'
+              ? artistResult.attributes.url
               : undefined,
-          },
-        }}
-      />
-    ));
+          artwork: artistResult.attributes?.artwork
+            ? {
+                url: artistResult.attributes.artwork.url,
+                width: artistResult.attributes.artwork.width,
+                height: artistResult.attributes.artwork.height,
+              }
+            : undefined,
+        },
+      }}
+    />
+  ));
 
   const results = statusData?.status === 'SUCCESS' ? statusData : null;
 
   return (
     <div className="my-4 w-90 mx-auto">
       <div className="container d-flex justify-content-center">
-        <div>
-          <h1>Search for Artist</h1>
+        <div className="w-100" style={{ maxWidth: '36rem' }}>
+          <h1 className="mb-3">Search for Artist</h1>
+          <p className="text-body-secondary mb-3">
+            Find an artist, preview genres, then start a song bracket.
+          </p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSearch();
             }}
-            className="d-flex justify-content-center"
+            className="d-flex gap-2"
           >
             <input
               type="text"
-              placeholder="Search"
+              className="form-control"
+              placeholder="Artist name"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search for artist"
@@ -107,33 +124,48 @@ function SearchPage() {
         </div>
       </div>
 
-      {displayError && <p>{displayError.message}</p>}
+      {displayError && (
+        <p className="container text-danger mt-3" role="alert">
+          {displayError.message}
+        </p>
+      )}
 
       {(isSubmitting || (isPolling && !statusData)) && (
-        <div className="container grid d-flex flex-wrap justify-content-center">
+        <div className="container grid d-flex flex-wrap justify-content-center mt-3">
           <Loading message="Submitting Search..." />
         </div>
       )}
 
       {statusData &&
         (statusData.status === 'PENDING' || statusData.status === 'QUEUED') && (
-          <div className="container grid d-flex flex-wrap justify-content-center">
+          <div className="container grid d-flex flex-wrap justify-content-center mt-3">
             <ArtistCardSkeleton />
           </div>
         )}
 
-      {results && (
-        <div className="container grid d-flex flex-wrap justify-content-center">
-          {artistList(results)}
+      {results && artists.length > 0 && (
+        <div className="container grid d-flex flex-wrap justify-content-center mt-3">
+          {artistList}
         </div>
       )}
 
+      {results && artists.length === 0 && (
+        <p className="container text-center mt-4 text-body-secondary">
+          No artists matched “{query}”. Try a different spelling or a shorter name.
+        </p>
+      )}
+
+      {hasSearched && !taskId && !displayError && !isSubmitting && (
+        <p className="container text-center mt-4 text-body-secondary">
+          Enter an artist name to begin.
+        </p>
+      )}
+
       {statusData && statusData.status === 'FAILURE' && (
-        <div className="container grid d-flex flex-wrap justify-content-center">
-          <p className="text-danger">
+        <div className="container d-flex flex-column align-items-center mt-3">
+          <p className="text-danger" role="alert">
             There was an error processing your search. Please try again.
           </p>
-          <p>{JSON.stringify(statusData)}</p>
         </div>
       )}
     </div>
