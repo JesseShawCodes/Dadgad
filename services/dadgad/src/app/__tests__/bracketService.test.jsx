@@ -136,6 +136,25 @@ describe('bracketService', () => {
     expect(mockCanvas.text).toHaveBeenCalled();
   });
 
+  it('applies default fontSize/rectangleHeight so early rounds render song pills', () => {
+    // Rounds 1–3 omit fontSize/songHeight in the round config and rely on defaults.
+    // Without those defaults, textSize(undefined) + NaN rect height hide everything before Final 8.
+    bracket(mockState, mockCanvas, 2000, null);
+
+    const textSizeArgs = mockCanvas.textSize.mock.calls.map((call) => call[0]);
+    expect(textSizeArgs.length).toBeGreaterThan(0);
+    expect(textSizeArgs.every((size) => typeof size === 'number' && !Number.isNaN(size))).toBe(true);
+
+    // Early-round default from round() is 24; Final 8 overrides to 60.
+    expect(textSizeArgs).toContain(24);
+    expect(textSizeArgs).toContain(60);
+
+    // Round 1 songs must still be drawn as labeled pills
+    expect(mockCanvas.rect).toHaveBeenCalled();
+    expect(mockCanvas.text).toHaveBeenCalledWith('S1', expect.any(Number), expect.any(Number));
+    expect(mockCanvas.text).toHaveBeenCalledWith('S2', expect.any(Number), expect.any(Number));
+  });
+
   it('handles missing song attributes gracefully via optional chaining', () => {
     // Create a matchup with missing song attributes
     mockState.bracket.group1.round1.roundMatchups[0] = {
