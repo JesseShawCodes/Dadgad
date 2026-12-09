@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { listStoredBrackets } from "../services/userBracketLocalStorage";
+import { useMemo, useSyncExternalStore } from "react";
 
 type HistoryEntry = {
   artist?: string;
@@ -12,6 +11,31 @@ type HistoryEntry = {
   bracket_id?: number | string | null;
   updatedAt?: string;
 };
+
+const EMPTY_STORE = "[]";
+
+function subscribeToBracketStore(onStoreChange: () => void) {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function getBracketStoreSnapshot() {
+  if (typeof window === "undefined") {
+    return EMPTY_STORE;
+  }
+  try {
+    return localStorage.getItem("userBracket") || EMPTY_STORE;
+  } catch {
+    return EMPTY_STORE;
+  }
+}
+
+function getServerBracketStoreSnapshot() {
+  return EMPTY_STORE;
+}
 
 function formatUpdatedAt(value?: string) {
   if (!value) {
@@ -25,11 +49,20 @@ function formatUpdatedAt(value?: string) {
 }
 
 export default function HistoryPage() {
-  const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const storedJson = useSyncExternalStore(
+    subscribeToBracketStore,
+    getBracketStoreSnapshot,
+    getServerBracketStoreSnapshot,
+  );
 
-  useEffect(() => {
-    setEntries(listStoredBrackets());
-  }, []);
+  const entries = useMemo(() => {
+    try {
+      const parsed = JSON.parse(storedJson);
+      return Array.isArray(parsed) ? (parsed as HistoryEntry[]) : [];
+    } catch {
+      return [];
+    }
+  }, [storedJson]);
 
   return (
     <div className="container py-4">
