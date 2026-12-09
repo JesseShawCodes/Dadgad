@@ -146,11 +146,25 @@ const round = (
   }
 };
 
-const placeImage = (offScreenCanvas, imageLocation) => {
-  const targetImageWidth = 400;
-  const imgX = (width / 2) - (targetImageWidth / 2);
-  // Temporarily dropped image placement. Will add back later
-  // offScreenCanvas.image(imageLocation, imgX, 400, targetImageWidth, 400);
+const WINNER_SONG_Y = 1000;
+const ARTIST_IMAGE_SIZE = 400;
+
+const placeImage = (offScreenCanvas, imageLocation, winnerY = WINNER_SONG_Y) => {
+  if (!imageLocation || typeof offScreenCanvas.image !== 'function') {
+    return;
+  }
+
+  const imgX = (width / 2) - (ARTIST_IMAGE_SIZE / 2);
+  // Champion pill top is roughly winnerY - 20; leave a gap above it.
+  const imgY = Math.max(40, winnerY - 20 - 60 - ARTIST_IMAGE_SIZE);
+
+  offScreenCanvas.image(
+    imageLocation,
+    imgX,
+    imgY,
+    ARTIST_IMAGE_SIZE,
+    ARTIST_IMAGE_SIZE,
+  );
 };
 
 export default function bracket(state, offScreenCanvas, canvasHeight, image) {
@@ -330,7 +344,7 @@ export default function bracket(state, offScreenCanvas, canvasHeight, image) {
   // Winner
   bracketContentSong(
     offScreenCanvas,
-    1000,
+    WINNER_SONG_Y,
     (width / 2) + 400,
     3000,
     state.champion.song.attributes.artwork.textColor3,
@@ -341,5 +355,5 @@ export default function bracket(state, offScreenCanvas, canvasHeight, image) {
     100,
   );
 
-  placeImage(offScreenCanvas, image);
+  placeImage(offScreenCanvas, image, WINNER_SONG_Y);
 }

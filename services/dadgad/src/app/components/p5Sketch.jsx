@@ -13,6 +13,15 @@ const P5Sketch = ({ onSketchReady, width = 4200, height = 4000 }) => {
   const value = useContext(Context);
   const [state] = value;
   const p5InstanceRef = useRef(null); // Ref to store the p5 instance
+  const artistImageRef = useRef(null);
+
+  const preload = (p5) => {
+    const imageUrl = state.values?.artist_image;
+    if (typeof imageUrl === 'string' && imageUrl.length > 0) {
+      // p5 waits on loadImage during preload so draw() gets a ready image
+      artistImageRef.current = p5.loadImage(imageUrl);
+    }
+  };
 
   const setup = (p5, canvasParentRef) => {
     p5InstanceRef.current = p5; // Store the p5 instance
@@ -27,13 +36,12 @@ const P5Sketch = ({ onSketchReady, width = 4200, height = 4000 }) => {
   };
 
   const draw = (p5) => {
-    bracket(state, p5, 4000, state.values.artist_image);
-    // p5.fill(255); 
+    bracket(state, p5, 4000, artistImageRef.current);
   };
 
   return (
     <>
-      <Sketch setup={setup} draw={draw} />
+      <Sketch preload={preload} setup={setup} draw={draw} />
     </> 
   );
 };

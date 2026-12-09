@@ -9,7 +9,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "is1-ssl.mzstatic.com"
+        hostname: "**.mzstatic.com"
       }
     ]
   },
@@ -26,7 +26,7 @@ const nextConfig = {
               style-src 'self' 'unsafe-inline';
 
               font-src 'self';
-              img-src 'self' blob: data: https://is1-ssl.mzstatic.com;
+              img-src 'self' blob: data: https://*.mzstatic.com;
               object-src 'none';
               base-uri 'self';
               form-action 'self';

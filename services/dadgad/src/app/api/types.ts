@@ -63,6 +63,7 @@ export type ChampionState = {
 export type ArtistPagePayload = {
   artist_name?: string;
   artist_id?: string;
+  artist_image?: string;
   featured_albums?: unknown;
   top_songs_list?: Song[];
   matchups?: unknown[];

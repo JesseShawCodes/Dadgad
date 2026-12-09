@@ -37,6 +37,7 @@ describe('bracketService', () => {
       stroke: jest.fn(),
       strokeWeight: jest.fn(),
       line: jest.fn(),
+      image: jest.fn(),
       CENTER: 'center',
       LEFT: 'left',
       TOP: 'top',
@@ -134,6 +135,29 @@ describe('bracketService', () => {
     bracket(mockState, mockCanvas, 2000, null);
     
     expect(mockCanvas.text).toHaveBeenCalled();
+  });
+
+  it('draws the artist image above the winning song when provided', () => {
+    const mockArtistImage = { width: 400, height: 400 };
+
+    bracket(mockState, mockCanvas, 2000, mockArtistImage);
+
+    expect(mockCanvas.image).toHaveBeenCalledWith(
+      mockArtistImage,
+      expect.any(Number),
+      expect.any(Number),
+      400,
+      400,
+    );
+
+    const [, , imgY] = mockCanvas.image.mock.calls[0];
+    // Image should sit above the champion song label (y = 1000)
+    expect(imgY).toBeLessThan(1000);
+  });
+
+  it('skips artist image drawing when no image is available', () => {
+    bracket(mockState, mockCanvas, 2000, null);
+    expect(mockCanvas.image).not.toHaveBeenCalled();
   });
 
   it('applies default fontSize/rectangleHeight so early rounds render song pills', () => {
