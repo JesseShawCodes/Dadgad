@@ -1,6 +1,10 @@
 # Dadgad backend — Render Blueprint (Django API + Celery worker)
 # Deploy order and Netlify env: documentation/deployment.md
 
+previews:
+  generation: automatic
+  expireAfterDays: 3
+
 envVarGroups:
   - name: dadgad-backend
     envVars:
