@@ -68,8 +68,7 @@ Dadgad/
 | `next`, `react`, `react-dom` | Current major versions — preserve |
 | `@reduxjs/toolkit`, `react-redux` | Used for RTK Query only (no domain slices) |
 | `p5`, `react-p5` | Bracket sketch visualization |
-| `prop-types` | Legacy alongside gradual TypeScript adoption |
-| `firebase`, `axios`, `swr`, `@p5-wrapper/*`, `p5js` | **Removed in Phase 2** |
+| `firebase`, `axios`, `swr`, `@p5-wrapper/*`, `p5js`, `prop-types` | **Removed** (Phase 2 + #47) |
 
 ## 4. Backend architecture
 

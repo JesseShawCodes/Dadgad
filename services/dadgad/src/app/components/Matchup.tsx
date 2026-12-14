@@ -1,25 +1,28 @@
-import { React, useContext } from 'react';
-import PropTypes from 'prop-types';
+import { useContext } from 'react';
 import MatchupSong from './Matchups/MatchupSong';
 import { Context } from '../context/BracketContext';
+import type { SongSlot, StructuredMatchup } from '../api/types';
+
+type MatchupProps = {
+  song1: SongSlot;
+  song2: SongSlot;
+  matchup: StructuredMatchup;
+  groupName: string;
+  index: number;
+  readOnly?: boolean;
+};
 
 export default function Matchup({
   song1, song2, matchup, groupName, index, readOnly = false,
-}) {
-  const value = useContext(Context);
-  const [state] = value;
+}: MatchupProps) {
+  const [state] = useContext(Context)!;
   const championship = Object.keys(state.championshipBracket).length !== 0;
 
   const getWinner = () => {
-    let winner;
-
     if (!championship) {
-      winner = state.bracket[`${groupName}`][`round${matchup.round}`].roundMatchups[index].attributes.winner;
-    } else {
-      winner = state.championshipBracket[`round${state.round}`].roundMatchups[index].attributes.winner;
+      return state.bracket[`${groupName}`]?.[`round${matchup.round}`]?.roundMatchups?.[index]?.attributes?.winner;
     }
-
-    return winner;
+    return state.championshipBracket[`round${state.round}`]?.roundMatchups?.[index]?.attributes?.winner;
   };
 
   const song1Name = song1?.song?.attributes?.name || 'Song 1';
@@ -59,29 +62,3 @@ export default function Matchup({
     </div>
   );
 }
-
-Matchup.propTypes = {
-  song1: PropTypes.shape({
-    attributes: PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      albumName: PropTypes.string.isRequired,
-      artwork: PropTypes.shape({
-        textColor1: PropTypes.string.isRequired,
-        bgColor: PropTypes.string.isRequired,
-        url: PropTypes.string.isRequired,
-      }),
-    }),
-  }).isRequired,
-  song2: PropTypes.shape({
-    attributes: PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      albumName: PropTypes.string.isRequired,
-      artwork: PropTypes.shape({
-        textColor1: PropTypes.string.isRequired,
-        bgColor: PropTypes.string.isRequired,
-        url: PropTypes.string.isRequired,
-      }),
-    }),
-  }).isRequired,
-  readOnly: PropTypes.bool,
-};
