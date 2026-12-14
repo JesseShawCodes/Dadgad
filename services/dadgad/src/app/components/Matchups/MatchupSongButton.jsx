@@ -1,11 +1,16 @@
+'use client';
+
 import { React } from 'react';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckCircle } from '@fortawesome/free-solid-svg-icons';
+import { useTheme } from '../../ThemeContext';
+import { buildSongButtonGradient, hexLuminance } from './songButtonGradient';
 
 function MatchupSongButton({
   thissong, boxShadow, setBoxShadow, selectWinner, winner, disabled = false,
 }) {
+  const { theme } = useTheme();
   const artwork = thissong.song.attributes.artwork || {};
   const bgColor = artwork.bgColor || '333333';
   const textColor = artwork.textColor1 || 'ffffff';
@@ -16,6 +21,7 @@ function MatchupSongButton({
   const isWinner = winner == thissong.song.id;
   const songName = thissong.song.attributes.name;
   const albumName = thissong.song.attributes.albumName;
+  const needsDarkEdge = theme === 'dark' && hexLuminance(bgColor) < 0.18;
 
   return (
     <button
@@ -27,8 +33,10 @@ function MatchupSongButton({
       style={{
         color: `#${textColor}`,
         backgroundColor: `#${bgColor}`,
-        backgroundImage: `linear-gradient(to left, #${bgColor} 0%, color-mix(in srgb, #${bgColor}, black 10%) 90%)`,
+        backgroundImage: buildSongButtonGradient(bgColor, theme),
         boxShadow: boxShadow,
+        // Keep a soft edge so near-black album colors don't dissolve into the page.
+        border: needsDarkEdge ? '1px solid rgba(255, 255, 255, 0.16)' : undefined,
       }}
       onFocus={() =>
         setBoxShadow(`0 0 10px #${bgColor}, 0 0 10px #${textColor}`)
