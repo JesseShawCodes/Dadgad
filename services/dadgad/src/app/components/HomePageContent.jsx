@@ -1,18 +1,28 @@
+import Link from 'next/link';
+
 function HomePageContent({
-  classNames, 
-  homeHeading = 'Welcome to Dadgad. Build the Ultimate Song Bracket for Your Favorite Artist',
-  homeSubHeading = 'Pick your favorites, round by round. Crown your winner. Share your bracket with the world.',
-  homeContent = 'Turn a musician’s discography into your own personal tournament. We rank the songs—your job is to pick the winners until one song is left standing. Once your bracket is complete, export and share it with friends.',
+  classNames,
+  brand = 'Dadgad',
+  headline = 'Build the ultimate song bracket',
+  supporting = 'Pick favorites round by round until one track is left standing.',
+  ctaLabel = 'Search artists',
+  ctaHref = '/search',
 }) {
   return (
-    <div className={classNames}>
-      <div className="container">
-        <h1>{homeHeading}</h1>
-        <h2>{homeSubHeading}</h2>
-        <p className="text-left">{homeContent}</p>
+    <section className={`home-hero ${classNames || ''}`.trim()} aria-label="Dadgad home">
+      <div className="home-hero__atmosphere" aria-hidden="true" />
+      <div className="home-hero__content">
+        <p className="home-hero__brand">{brand}</p>
+        <h1 className="home-hero__headline">{headline}</h1>
+        <p className="home-hero__supporting">{supporting}</p>
+        <div className="home-hero__actions">
+          <Link href={ctaHref} className="btn btn-primary btn-lg home-hero__cta">
+            {ctaLabel}
+          </Link>
+        </div>
       </div>
-    </div>
-  )
+    </section>
+  );
 }
 
 export default HomePageContent;

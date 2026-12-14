@@ -26,9 +26,6 @@ describe('NavBar', () => {
     // Check for the brand name
     expect(screen.getByText('Dadgad')).toBeInTheDocument();
 
-    // Check for the logo
-    const logo = screen.getByAltText('Dadgad logo');
-    expect(logo).toBeInTheDocument();
-
+    expect(screen.getByRole('link', { name: 'History' })).toBeInTheDocument();
   });
 });

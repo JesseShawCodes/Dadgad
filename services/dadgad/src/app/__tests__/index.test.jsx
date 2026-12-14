@@ -18,17 +18,20 @@ describe('Home Page', () => {
 
     // Assert that the heading is in the document
     expect(heading).toBeInTheDocument();
-    // Optionally, assert its text content
-    expect(heading).toHaveTextContent('Dadgad');
+    expect(heading).toHaveTextContent('Build the ultimate song bracket');
+    expect(screen.getByText('Dadgad')).toBeInTheDocument();
   });
 
-  it('renders a paragraph with specific text', () => {
+  it('renders supporting copy and search CTA', () => {
     render(<Home />);
 
-    // Find the paragraph by its text content
-    const paragraph = screen.getByText(/Turn a musician’s discography into your own personal tournament. We rank the songs—your job is to pick the winners until one song is left standing. Once your bracket is complete, export and share it with friends./i);
-
-    expect(paragraph).toBeInTheDocument();
+    expect(
+      screen.getByText(/Pick favorites round by round until one track is left standing./i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Search artists' })).toHaveAttribute(
+      'href',
+      '/search',
+    );
   });
 
   it('renders navbar', () => {
@@ -41,5 +44,6 @@ describe('Home Page', () => {
     // Find the link by its accessible name (text content) and role
     expect(screen.getByRole('link', { name: 'About' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Search' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'History' })).toBeInTheDocument();
   });
 });

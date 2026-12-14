@@ -1,5 +1,4 @@
 // -- vars
-$bg-color: #34495e;
 $default-size: 1em;
 $label-font-size: calc($default-size / 4);
 $label-font-size-redo: calc($default-size * 4);
@@ -42,8 +41,14 @@ $label-font-size-redo: calc($default-size * 4);
 .charts-container {
   z-index: 100;
   position: fixed;
-  bottom: 30px;
-  left: 30px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+}
+
+@media (max-width: 767.98px) {
+  .set-size {
+    font-size: 2.75em;
+  }
 }
 
 .pie-wrapper {
@@ -58,7 +63,7 @@ $label-font-size-redo: calc($default-size * 4);
 
     .half-circle {
       @include size(100%, 100%);
-      border: calc($default-size / 10) solid #3498db;
+      border: calc($default-size / 10) solid var(--color-dadgad-progress-fill, #f0d800);
       border-radius: 50%;
       clip: rect(0, calc($default-size / 2), $default-size, 0);
       left: 0;
@@ -68,7 +73,7 @@ $label-font-size-redo: calc($default-size * 4);
   }
 
   .label {
-    background: $bg-color;
+    background: var(--color-dadgad-progress, #1a1a1a);
     border-radius: 50%;
     bottom: calc($label-font-size-redo / 10);
     color: #ecf0f1;
@@ -92,13 +97,13 @@ $label-font-size-redo: calc($default-size * 4);
 
   .shadow {
     @include size(100%, 100%);
-    border: calc($default-size / 10) solid #bdc3c7;
+    border: calc($default-size / 10) solid var(--color-dadgad-progress-track, #bdc3c7);
     border-radius: 50%;
   }
 
   @for $i from 0 through 100 {
     &.progress-#{$i} {
-      @include draw-progress($i, #3498db);
+      @include draw-progress($i, var(--color-dadgad-progress-fill, #f0d800));
     }
   }
 }

@@ -10,14 +10,21 @@ import { normalizeArtistHandle } from '../../services/artistHandle';
 import { buildUserBracketSnapshot } from '../../services/userBracketLocalStorage';
 
 export default function MatchupSong({
-  thissong, opponent, matchupId, round, group, winner,
+  thissong, opponent, matchupId, round, group, winner, disabled = false,
 }) {
   const { handle } = useParams();
   const artistHandle = normalizeArtistHandle(handle);
   const [state, dispatch] = useContext(Context);
   const [boxShadow, setBoxShadow] = useState('none');
+  const playRound = state.currentRound || state.round;
+  const browsing = playRound > 0 && state.round < playRound;
+  const picksLocked = disabled || browsing;
 
   const selectWinner = () => {
+    if (picksLocked) {
+      return;
+    }
+
     const snapshot = applyLocalMatchupPick({
       dispatch,
       state,
@@ -32,10 +39,13 @@ export default function MatchupSong({
       return;
     }
 
+    const values = state.values && typeof state.values === 'object' ? state.values : {};
     dispatch({
       type: 'setUserBracket',
       payload: {
-        userBracket: buildUserBracketSnapshot(artistHandle, snapshot),
+        userBracket: buildUserBracketSnapshot(artistHandle, snapshot, {
+          bracket_id: values.bracket_id,
+        }),
       },
     });
   };
@@ -49,6 +59,7 @@ export default function MatchupSong({
       setBoxShadow={setBoxShadow}
       selectWinner={selectWinner}
       winner={winnerId}
+      disabled={picksLocked}
     />
   );
 }
@@ -82,4 +93,5 @@ MatchupSong.propTypes = {
       }),
     }),
   }).isRequired,
+  disabled: PropTypes.bool,
 };

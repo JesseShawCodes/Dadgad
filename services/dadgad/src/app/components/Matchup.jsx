@@ -4,7 +4,7 @@ import MatchupSong from './Matchups/MatchupSong';
 import { Context } from '../context/BracketContext';
 
 export default function Matchup({
-  song1, song2, matchup, groupName, index,
+  song1, song2, matchup, groupName, index, readOnly = false,
 }) {
   const value = useContext(Context);
   const [state] = value;
@@ -19,12 +19,20 @@ export default function Matchup({
       winner = state.championshipBracket[`round${state.round}`].roundMatchups[index].attributes.winner;
     }
 
-    return winner
-  }
+    return winner;
+  };
+
+  const song1Name = song1?.song?.attributes?.name || 'Song 1';
+  const song2Name = song2?.song?.attributes?.name || 'Song 2';
+  const isBrowsing = state.currentRound > 0 && state.round < state.currentRound;
+  const picksDisabled = readOnly || isBrowsing;
 
   return (
-    <>
-      <div className="d-flex justify-content-between mb-2">
+    <div
+      className="matchup-row"
+      role="group"
+      aria-label={`Matchup: ${song1Name} versus ${song2Name}`}
+    >
       <MatchupSong
         thissong={song1}
         opponent={song2}
@@ -32,11 +40,12 @@ export default function Matchup({
         round={matchup.round}
         group={groupName}
         winner={getWinner()}
+        disabled={picksDisabled}
         key={`matchup_song_${song1.song.id}`}
       />
-        <div>
-          vs.
-        </div>
+      <div className="matchup-vs" aria-hidden="true">
+        vs.
+      </div>
       <MatchupSong
         thissong={song2}
         opponent={song1}
@@ -44,10 +53,10 @@ export default function Matchup({
         round={matchup.round}
         group={groupName}
         winner={getWinner()}
+        disabled={picksDisabled}
         key={`matchup_song_${song2.song.id}`}
       />
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -74,4 +83,5 @@ Matchup.propTypes = {
       }),
     }),
   }).isRequired,
+  readOnly: PropTypes.bool,
 };

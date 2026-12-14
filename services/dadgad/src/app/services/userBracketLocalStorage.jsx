@@ -24,20 +24,36 @@ function updateArtistBracket(artist, storedBrackets, newBracket) {
  * Build the localStorage payload for resume. Championship + champion must be
  * included or finished / late-round brackets crash on restore.
  */
-export function buildUserBracketSnapshot(artist, state) {
+export function buildUserBracketSnapshot(artist, state, extras = {}) {
+  const champion = state.champion ?? null;
   return {
     artist,
     bracket: state.bracket || {},
     round: state.round ?? 1,
     currentRoundProgres: state.currentRoundProgres ?? 0,
     championshipBracket: state.championshipBracket || {},
-    champion: state.champion ?? null,
+    champion,
+    bracket_id: extras.bracket_id ?? state.bracket_id ?? null,
+    updatedAt: extras.updatedAt || new Date().toISOString(),
+    isCompleted: Boolean(champion),
   };
 }
 
 export function getStoredArtistBracket(artist) {
   const storedBrackets = JSON.parse(localStorage.getItem('userBracket')) || [];
   return storedBrackets.find((item) => item.artist == artist) || null;
+}
+
+export function listStoredBrackets() {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+  try {
+    const stored = JSON.parse(localStorage.getItem('userBracket')) || [];
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
 }
 
 export function updateUserBracketLocalStorage(currentBracket) {

@@ -83,6 +83,8 @@ export type TaskStatusResponse = {
           id: string;
           attributes?: {
             name?: string;
+            genreNames?: string[];
+            url?: string;
             artwork?: SongArtwork;
           };
         }>;

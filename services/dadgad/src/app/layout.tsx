@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./App.scss";
+import { Figtree, Syne } from "next/font/google";
 import NavBar from "./NavBar";
 import { ReduxProvider } from "./ReduxProvider";
 import { ThemeProvider } from "./ThemeContext";
@@ -8,7 +9,18 @@ import { BracketContext } from "./context/BracketContext";
 import BootstrapClient from "./components/BootstrapClient";
 import FloatingControls from './components/FloatingControls/FloatingControls';
 import MaintenancePageContent from "./components/MaintenancePageContent";
-import Head from "next/head";
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-dadgad-display",
+  display: "swap",
+});
+
+const figtree = Figtree({
+  subsets: ["latin"],
+  variable: "--font-dadgad-body",
+  display: "swap",
+});
 
 export const metadata = {
   title: "Dadgad",
@@ -17,7 +29,13 @@ export const metadata = {
     icon: [
       { url: 'icon.png', type: 'image/png' }
     ]
-  }
+  },
+  other: {
+    "theme-color": "#ff06f8",
+    "apple-mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-status-bar-style": "black-translucent",
+    "apple-mobile-web-app-title": "Dadgad",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -39,13 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </ReduxProvider>
   )
   return (
-    <html lang="en">
-      <Head>
-        <meta name="theme-color" content="#ff06f8"/>
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Dadgad"/>
-      </Head>
+    <html lang="en" className={`${syne.variable} ${figtree.variable}`}>
       <body>
         { process.env.NEXT_PUBLIC_MAINTENANCE_MODE ? <MaintenancePageContent /> : mainLayout}
       </body>

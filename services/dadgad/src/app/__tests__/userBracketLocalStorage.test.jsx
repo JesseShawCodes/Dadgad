@@ -2,6 +2,7 @@ import {
   buildUserBracketSnapshot,
   checkForArtistBracket,
   getStoredArtistBracket,
+  listStoredBrackets,
   updateUserBracketLocalStorage,
 } from "../services/userBracketLocalStorage";
 
@@ -18,6 +19,9 @@ describe("userBracketLocalStorage", () => {
         currentRoundProgres: 1,
         championshipBracket: { round5: { roundMatchups: [] } },
         champion: { song: { id: "1" } },
+      }, {
+        bracket_id: 42,
+        updatedAt: "2026-05-01T12:00:00.000Z",
       });
 
       expect(snapshot).toEqual({
@@ -27,7 +31,22 @@ describe("userBracketLocalStorage", () => {
         currentRoundProgres: 1,
         championshipBracket: { round5: { roundMatchups: [] } },
         champion: { song: { id: "1" } },
+        bracket_id: 42,
+        updatedAt: "2026-05-01T12:00:00.000Z",
+        isCompleted: true,
       });
+    });
+  });
+
+  describe("listStoredBrackets", () => {
+    it("returns an empty array when nothing is stored", () => {
+      expect(listStoredBrackets()).toEqual([]);
+    });
+
+    it("returns stored brackets", () => {
+      const stored = [{ artist: "a", round: 1 }];
+      window.localStorage.setItem("userBracket", JSON.stringify(stored));
+      expect(listStoredBrackets()).toEqual(stored);
     });
   });
 

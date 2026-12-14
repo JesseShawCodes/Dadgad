@@ -1,4 +1,5 @@
 import { React } from 'react';
+import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckCircle } from '@fortawesome/free-solid-svg-icons';
 
@@ -8,12 +9,17 @@ function MatchupSongButton({
   const artwork = thissong.song.attributes.artwork || {};
   const bgColor = artwork.bgColor || '333333';
   const textColor = artwork.textColor1 || 'ffffff';
+  // Apple Music artwork URLs use {w}/{h} placeholders (same as Song.jsx).
+  const artUrl = artwork.url
+    ? artwork.url.replace(/\{w\}|\{h\}/g, '48')
+    : null;
   const isWinner = winner == thissong.song.id;
   const songName = thissong.song.attributes.name;
+  const albumName = thissong.song.attributes.albumName;
 
   return (
     <button
-      className="w-50 user-select-none btn"
+      className="matchup-song-button user-select-none btn"
       type="button"
       aria-label={`Select ${songName} as winner`}
       aria-pressed={isWinner}
@@ -31,11 +37,31 @@ function MatchupSongButton({
       data-song-id={thissong.song.id}
       onClick={selectWinner}
     >
-      {songName}
-      {' '}
-      {isWinner ? (
-        <FontAwesomeIcon icon={faCheckCircle} className="text-success" aria-hidden="true" />
-      ) : null}
+      {artUrl ? (
+        <Image
+          src={artUrl}
+          alt=""
+          aria-hidden="true"
+          width={48}
+          height={48}
+          className="matchup-song-button__art"
+          unoptimized
+        />
+      ) : (
+        <span className="matchup-song-button__art" aria-hidden="true" />
+      )}
+      <span className="matchup-song-button__meta">
+        <span className="matchup-song-button__name">
+          {songName}
+          {' '}
+          {isWinner ? (
+            <FontAwesomeIcon icon={faCheckCircle} className="text-success" aria-hidden="true" />
+          ) : null}
+        </span>
+        {albumName ? (
+          <span className="matchup-song-button__album">{albumName}</span>
+        ) : null}
+      </span>
     </button>
   );
 }

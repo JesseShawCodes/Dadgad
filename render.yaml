@@ -1,0 +1,89 @@
+# Dadgad backend — Render Blueprint (Django API + Celery worker)
+# Deploy order and Netlify env: documentation/deployment.md
+
+previews:
+  generation: automatic
+  expireAfterDays: 3
+
+envVarGroups:
+  - name: dadgad-backend
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: madness_backend.settings
+      - key: environment
+        value: production
+      - key: allowed_hosts
+        value: music-march-maddness.onrender.com
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: CELERY_CONCURRENCY
+        value: "2"
+      - key: apple_search_url
+        value: https://api.music.apple.com/v1/catalog/us/search?term=
+      - key: apple_artist_details_url
+        value: https://api.music.apple.com/v1/catalog/us/
+
+services:
+  - type: web
+    name: music-march-maddness
+    runtime: docker
+    rootDir: services/django_backend
+    plan: starter
+    dockerCommand: ./startup.sh
+    # Procfile `release` — requires a paid web plan (not available on free).
+    preDeployCommand: python manage.py migrate --noinput
+    healthCheckPath: /api/task-status
+    envVars:
+      - fromGroup: dadgad-backend
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dadgad-postgres
+          property: connectionString
+      - key: UPSTASH_REDIS_URL
+        sync: false
+      - key: apple_key_id
+        sync: false
+      - key: apple_team_id
+        sync: false
+      - key: apple_auth_key
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: SECURE_SSL_REDIRECT
+        value: "false"
+
+  - type: worker
+    name: dadgad-celery-worker
+    runtime: docker
+    rootDir: services/django_backend
+    plan: starter
+    dockerCommand: >-
+      sh -c 'celery -A madness_backend worker --loglevel=info
+      --concurrency=${CELERY_CONCURRENCY:-2}'
+    envVars:
+      - fromGroup: dadgad-backend
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dadgad-postgres
+          property: connectionString
+      - key: UPSTASH_REDIS_URL
+        sync: false
+      - key: apple_key_id
+        sync: false
+      - key: apple_team_id
+        sync: false
+      - key: apple_auth_key
+        sync: false
+
+databases:
+  - name: dadgad-postgres
+    databaseName: maddness
+    user: dadgad
+    plan: free
+    postgresMajorVersion: "16"

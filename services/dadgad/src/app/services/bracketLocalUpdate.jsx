@@ -39,7 +39,9 @@ function maybeAdvanceRound(dispatch, state, currentPositionBracket, championship
     };
   }
 
-  dispatch({ type: 'setRound', payload: { round: state.round + 1 } });
+  const nextRoundNumber = state.round + 1;
+  dispatch({ type: 'setRound', payload: { round: nextRoundNumber } });
+  dispatch({ type: 'setCurrentRound', payload: { currentRound: nextRoundNumber } });
   const nextRound = generateNextRound(state);
 
   if (Array.isArray(nextRound)) {
@@ -81,13 +83,13 @@ function maybeAdvanceRound(dispatch, state, currentPositionBracket, championship
   }
 
   const updatedBracket = { ...state.bracket };
-  const nextRoundNumber = `round${state.round + 1}`;
+  const nextRoundKey = `round${state.round + 1}`;
   for (const groupKey of ['group1', 'group2', 'group3', 'group4']) {
     if (nextRound[groupKey]) {
       if (!updatedBracket[groupKey]) {
         updatedBracket[groupKey] = {};
       }
-      updatedBracket[groupKey][nextRoundNumber] = {
+      updatedBracket[groupKey][nextRoundKey] = {
         progress: 0,
         roundMatchups: nextRound[groupKey],
       };

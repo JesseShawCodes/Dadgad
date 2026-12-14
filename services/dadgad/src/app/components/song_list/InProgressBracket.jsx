@@ -28,6 +28,7 @@ function InProgressBracket() {
       : inProgressBracket.round;
 
     dispatch({ type: 'setRound', payload: { round: resumeRound } });
+    dispatch({ type: 'setCurrentRound', payload: { currentRound: resumeRound } });
     dispatch({ type: 'setBracket', payload: { bracket: inProgressBracket.bracket } });
     dispatch({
       type: 'setCurrentRoundProgres',
